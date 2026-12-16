@@ -1,0 +1,66 @@
+<template>
+  <article class="card" aria-label="Cartão do jogador">
+    <template lwc:if={hasPlayer}>
+      <div class="card__media" aria-hidden="true">
+        <template lwc:if={hasFoto}>
+          <img
+            class="card__photo"
+            src={player.fotoUrl}
+            alt=""
+            loading="lazy"
+            referrerpolicy="no-referrer"
+          />
+        </template>
+        <template lwc:else>
+          <div class="card__avatar">{initials}</div>
+        </template>
+      </div>
+      <div class="card__body">
+        <p class="card__eyebrow">{codigo}</p>
+        <h2 class="card__title">{displayName}</h2>
+        <p class="card__subtitle">{fullName}</p>
+        <dl class="card__meta">
+          <div>
+            <dt>Lado preferido</dt>
+            <dd>{ladoLabel}</dd>
+          </div>
+          <template lwc:if={hasFuncao}>
+            <div>
+              <dt>Função principal</dt>
+              <dd>{funcaoLabel}</dd>
+            </div>
+          </template>
+          <template lwc:if={hasRede}>
+            <div>
+              <dt>Posicionamento</dt>
+              <dd>{redeLabel}</dd>
+            </div>
+          </template>
+          <div>
+            <dt>Média geral</dt>
+            <dd>{mediaLabel}</dd>
+          </div>
+          <template lwc:if={hasScores}>
+            <div>
+              <dt>Notas recebidas</dt>
+              <dd>{totalNotas}</dd>
+            </div>
+          </template>
+        </dl>
+        <template lwc:if={showEditAction}>
+          <template lwc:if={editing}>
+            <p class="card__hint">Editando perfil…</p>
+          </template>
+          <template lwc:else>
+            <button class="card__action" type="button" onclick={handleEdit}>
+              Editar perfil
+            </button>
+          </template>
+        </template>
+      </div>
+    </template>
+    <template lwc:else>
+      <p class="card__empty">Carregando perfil do jogador…</p>
+    </template>
+  </article>
+</template>

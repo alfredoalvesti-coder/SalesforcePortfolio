@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Papel__c</fullName>
+    <label>Papel</label>
+    <required>true</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Membro</fullName>
+                <default>true</default>
+                <label>Membro</label>
+            </value>
+            <value>
+                <fullName>Organizador</fullName>
+                <default>false</default>
+                <label>Organizador</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

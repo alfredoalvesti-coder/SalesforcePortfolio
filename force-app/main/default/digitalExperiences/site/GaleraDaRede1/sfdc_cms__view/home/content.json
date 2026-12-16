@@ -1,0 +1,80 @@
+{
+  "type": "sfdc_cms__view",
+  "title": "Home",
+  "contentBody": {
+    "component": {
+      "children": [
+        {
+          "children": [
+            {
+              "attributes": {
+                "backgroundImageConfig": "",
+                "backgroundImageOverlay": "rgba(0,0,0,0)",
+                "componentSpacerSize": "",
+                "layoutDirectionDesktop": "row",
+                "layoutDirectionMobile": "column",
+                "layoutDirectionTablet": "column",
+                "maxContentWidth": "",
+                "sectionColumnGutterWidth": "",
+                "sectionConfig": "{\"UUID\":\"b08d24e3-4edb-49dc-84d8-02e31838d449\",\"columns\":[{\"UUID\":\"2fc0ad9e-bc3c-4889-82b1-80f63598bf29\",\"columnName\":\"Column 1\",\"columnKey\":\"col1\",\"columnWidth\":\"12\",\"seedComponents\":null}]}",
+                "sectionMinHeight": "",
+                "sectionVerticalAlign": "flex-start"
+              },
+              "children": [
+                {
+                  "children": [
+                    {
+                      "attributes": {
+                        "welcomeTitle": "Bem-vindo à Galera da Rede"
+                      },
+                      "definition": "c:galeraDaRedeHome",
+                      "id": "c8e2a91f-6b4d-4f1a-9e77-3a5d1c0b8f24",
+                      "type": "component"
+                    }
+                  ],
+                  "id": "2fc0ad9e-bc3c-4889-82b1-80f63598bf29",
+                  "name": "col1",
+                  "title": "Coluna 1",
+                  "type": "region"
+                }
+              ],
+              "definition": "community_layout:section",
+              "id": "b08d24e3-4edb-49dc-84d8-02e31838d449",
+              "type": "component"
+            }
+          ],
+          "id": "5cc6ccfa-af91-4927-a138-2af26704abb1",
+          "name": "content",
+          "title": "Conteúdo",
+          "type": "region"
+        },
+        {
+          "children": [
+            {
+              "attributes": {
+                "customHeadTags": "",
+                "description": "Home autenticada GaleraDaRede",
+                "pageTitle": "Home | GaleraDaRede",
+                "recordId": "{!recordId}"
+              },
+              "definition": "community_builder:seoAssistant",
+              "id": "95006761-1a9a-49b7-a259-d9b488f1b03c",
+              "type": "component"
+            }
+          ],
+          "id": "404262b8-66e6-4437-8df0-bae4c0e42ead",
+          "name": "sfdcHiddenRegion",
+          "title": "sfdcHiddenRegion",
+          "type": "region"
+        }
+      ],
+      "definition": "community_layout:sldsFlexibleLayout",
+      "id": "1d2257db-bc04-4939-b781-45c64514e630",
+      "type": "component"
+    },
+    "dataProviders": [],
+    "themeLayoutType": "Inner",
+    "viewType": "home"
+  },
+  "urlName": "home"
+}

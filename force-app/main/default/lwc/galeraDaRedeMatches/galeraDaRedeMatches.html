@@ -1,0 +1,262 @@
+<template>
+  <section class="matches" aria-labelledby="gdr-matches-title">
+    <header class="matches__header">
+      <div class="matches__header-text">
+        <h1 id="gdr-matches-title">Partidas</h1>
+        <p>Jogos da comunidade</p>
+      </div>
+      <span class="matches__header-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none">
+          <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" stroke="currentColor" stroke-width="1.8" />
+          <path d="M3.5 10h17" stroke="currentColor" stroke-width="1.8" />
+          <path d="M8 3.5v3.5M16 3.5v3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </span>
+    </header>
+
+    <template lwc:if={isLoading}>
+      <p class="matches__status" role="status">Carregando partidas…</p>
+    </template>
+    <template lwc:elseif={loadError}>
+      <p class="matches__alert" role="alert">{loadError}</p>
+    </template>
+    <template lwc:else>
+      <div class="matches__toolbar">
+        <button class="btn btn--primary" type="button" onclick={handleShowCreate} disabled={isBusy}>
+          <span class="btn__plus" aria-hidden="true">+</span>
+          Nova partida
+        </button>
+      </div>
+
+      <label class="matches__search">
+        <span class="visually-hidden">Buscar partidas</span>
+        <input
+          class="field__control"
+          type="search"
+          placeholder="Buscar por grupo, local ou código…"
+          value={searchTerm}
+          oninput={handleSearch}
+        />
+      </label>
+
+      <div class="matches__filters" role="group" aria-label="Status">
+        <button class={filterAllClass} type="button" data-filter="ALL" onclick={handleFilter} disabled={isBusy}>
+          Todas
+        </button>
+        <button class={filterAbertaClass} type="button" data-filter="Aberta" onclick={handleFilter} disabled={isBusy}>
+          Abertas
+        </button>
+        <button class={filterRascunhoClass} type="button" data-filter="Rascunho" onclick={handleFilter} disabled={isBusy}>
+          Rascunho
+        </button>
+        <button
+          class={filterEncerradaClass}
+          type="button"
+          data-filter="Encerrada"
+          onclick={handleFilter}
+          disabled={isBusy}
+        >
+          Encerradas
+        </button>
+      </div>
+
+      <template lwc:if={showCreate}>
+        <form class="matches__form" onsubmit={handleCreate}>
+          <label class="field">
+            <span class="field__label">Grupo</span>
+            <select class="field__control" data-field="grupo" onchange={handleGrupo} required>
+              <option value="">Selecione</option>
+              <template for:each={createGroupOptions} for:item="g">
+                <option key={g.id} data-id={g.id} value={g.id}>{g.name}</option>
+              </template>
+            </select>
+          </label>
+          <template lwc:if={selectedGroupCapacityLabel}>
+            <p class="matches__hint">{selectedGroupCapacityLabel}</p>
+          </template>
+          <label class="field">
+            <span class="field__label">Data</span>
+            <input
+              class="field__control"
+              data-field="data"
+              type="date"
+              required
+              value={createData}
+              oninput={handleData}
+            />
+          </label>
+          <div class="matches__time-row">
+            <label class="field">
+              <span class="field__label">Hora início</span>
+              <select
+                class="field__control"
+                data-field="hora-inicio"
+                required
+                value={createHoraInicio}
+                onchange={handleHoraInicio}
+              >
+                <option value="">Selecione</option>
+                <template for:each={horaOptions} for:item="h">
+                  <option key={h.value} data-value={h.value} value={h.value}>{h.label}</option>
+                </template>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field__label">Hora fim</span>
+              <select
+                class="field__control"
+                data-field="hora-fim"
+                required
+                value={createHoraFim}
+                onchange={handleHoraFim}
+              >
+                <option value="">Selecione</option>
+                <template for:each={horaOptions} for:item="h">
+                  <option key={h.value} data-value={h.value} value={h.value}>{h.label}</option>
+                </template>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span class="field__label">Local</span>
+            <input
+              class="field__control"
+              data-field="local"
+              type="text"
+              maxlength="120"
+              value={createLocal}
+              oninput={handleLocal}
+            />
+          </label>
+          <div class="matches__form-actions">
+            <button class="btn btn--ghost" type="button" onclick={handleCancelCreate} disabled={isBusy}>
+              Cancelar
+            </button>
+            <button class="btn btn--primary" type="submit" disabled={isBusy}>Criar</button>
+          </div>
+        </form>
+      </template>
+
+      <template lwc:if={actionError}>
+        <p class="matches__alert" role="alert">{actionError}</p>
+      </template>
+      <template lwc:if={actionSuccess}>
+        <p class="matches__ok" role="status">{actionSuccess}</p>
+      </template>
+
+      <template lwc:if={hasMatches}>
+        <ul class="matches__grid">
+          <template for:each={matches} for:item="m">
+            <li key={m.id}>
+              <template lwc:if={m.isCompact}>
+                <article class="matches__card matches__card--compact">
+                  <div class="matches__card-top">
+                    <h2 class="matches__card-title">{m.titleLabel}</h2>
+                    <span class="matches__status-text">{m.statusLabel}</span>
+                  </div>
+                  <p class="matches__card-line">{m.compactMeta}</p>
+                  <p class="matches__card-line">{m.participantsLabel}</p>
+                  <div class="matches__card-compact-cta">
+                    <button
+                      class="matches__link"
+                      type="button"
+                      data-id={m.id}
+                      onclick={handleOpen}
+                      disabled={isBusy}
+                    >
+                      Ver partida →
+                    </button>
+                  </div>
+                </article>
+              </template>
+              <template lwc:else>
+                <article class="matches__card">
+                  <div class="matches__card-top">
+                    <p class="matches__card-group">{m.grupoLabel}</p>
+                    <span class={m.badgeClass}>{m.statusLabel}</span>
+                  </div>
+                  <h2 class="matches__card-title">{m.titleLabel}</h2>
+                  <p class="matches__card-detail">
+                    <span class="matches__card-detail-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none">
+                        <path
+                          d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                        />
+                        <circle cx="12" cy="11" r="2.2" stroke="currentColor" stroke-width="1.8" />
+                      </svg>
+                    </span>
+                    <span>{m.localLabel}</span>
+                  </p>
+                  <p class="matches__card-detail">
+                    <span class="matches__card-detail-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none">
+                        <rect
+                          x="3.5"
+                          y="5"
+                          width="17"
+                          height="15.5"
+                          rx="2.5"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                        />
+                        <path d="M3.5 10h17" stroke="currentColor" stroke-width="1.8" />
+                        <path
+                          d="M8 3.5v3.5M16 3.5v3.5"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </span>
+                    <span>{m.whenShort}</span>
+                  </p>
+
+                  <template lwc:if={m.hasCapacidade}>
+                    <div class="matches__ocupacao">
+                      <div class="matches__ocupacao-labels">
+                        <span>{m.ocupacaoDetail}</span>
+                        <span>{m.percentLabel}</span>
+                      </div>
+                      <div class="matches__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={m.percent}>
+                        <span class="matches__bar-fill" style={m.barStyle}></span>
+                      </div>
+                    </div>
+                  </template>
+                  <template lwc:else>
+                    <p class="matches__ocupacao-simple">{m.ocupacaoDetail}</p>
+                  </template>
+
+                  <button
+                    class="matches__cta"
+                    type="button"
+                    data-id={m.id}
+                    onclick={handleOpen}
+                    disabled={isBusy}
+                  >
+                    Ver partida →
+                  </button>
+                </article>
+              </template>
+            </li>
+          </template>
+        </ul>
+        <div class="matches__pager">
+          <span>{pageLabel}</span>
+          <div class="matches__pager-actions">
+            <button class="btn btn--ghost" type="button" onclick={handlePrev} disabled={prevDisabled}>
+              Anterior
+            </button>
+            <button class="btn btn--ghost" type="button" onclick={handleNext} disabled={nextDisabled}>
+              Próxima
+            </button>
+          </div>
+        </div>
+      </template>
+      <template lwc:else>
+        <p class="matches__status">Nenhuma partida neste filtro.</p>
+      </template>
+    </template>
+  </section>
+</template>

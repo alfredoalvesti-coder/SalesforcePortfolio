@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LadoPreferido__c</fullName>
+    <label>Lado Preferido</label>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Esquerdo</fullName>
+                <default>false</default>
+                <label>Esquerdo</label>
+            </value>
+            <value>
+                <fullName>Direito</fullName>
+                <default>false</default>
+                <label>Direito</label>
+            </value>
+            <value>
+                <fullName>Meio</fullName>
+                <default>false</default>
+                <label>Meio</label>
+            </value>
+            <value>
+                <fullName>Ambos</fullName>
+                <default>true</default>
+                <label>Qualquer</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

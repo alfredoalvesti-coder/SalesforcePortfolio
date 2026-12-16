@@ -1,0 +1,166 @@
+<template>
+  <section class="profile" aria-labelledby="gdr-profile-title">
+    <header class="profile__header">
+      <h2 id="gdr-profile-title">Editar perfil</h2>
+      <p>Atualize apelido, lado, funções em quadra e foto.</p>
+    </header>
+
+    <template lwc:if={hasRecord}>
+      <form class="profile__form" onsubmit={handleSubmit}>
+        <label class="field">
+          <span class="field__label">Apelido</span>
+          <input
+            class="field__control"
+            type="text"
+            name="apelido"
+            maxlength="80"
+            required
+            value={apelido}
+            oninput={handleApelido}
+          />
+        </label>
+
+        <label class="field">
+          <span class="field__label">Nome completo</span>
+          <input
+            class="field__control"
+            type="text"
+            name="nomeCompleto"
+            maxlength="120"
+            value={nomeCompleto}
+            oninput={handleNome}
+          />
+        </label>
+
+        <div class="field">
+          <span class="field__label" id="lado-label">Lado preferido</span>
+          <div class="segmented" role="group" aria-labelledby="lado-label">
+            <template for:each={ladoButtons} for:item="opt">
+              <button
+                key={opt.value}
+                class={opt.buttonClass}
+                type="button"
+                data-value={opt.value}
+                aria-pressed={opt.pressed}
+                onclick={handleLado}
+                disabled={isBusy}
+              >
+                {opt.label}
+              </button>
+            </template>
+          </div>
+        </div>
+
+        <fieldset class="field funcoes" aria-describedby="funcoes-help">
+          <legend class="field__label">Funções em quadra</legend>
+          <p id="funcoes-help" class="field__hint">
+            Selecione as funções que você consegue desempenhar. Escolha pelo menos uma.
+          </p>
+          <ul class="funcoes__list">
+            <template for:each={funcaoCards} for:item="f">
+              <li key={f.value}>
+                <button
+                  class={f.cardClass}
+                  type="button"
+                  data-value={f.value}
+                  aria-pressed={f.isSelected}
+                  onclick={handleFuncaoToggle}
+                  disabled={isBusy}
+                >
+                  <span class="funcao-card__check" aria-hidden="true">
+                    <template lwc:if={f.isSelected}>✓</template>
+                  </span>
+                  <span class="funcao-card__body">
+                    <span class="funcao-card__title">{f.title}</span>
+                    <span class="funcao-card__desc">{f.description}</span>
+                  </span>
+                </button>
+              </li>
+            </template>
+          </ul>
+          <template lwc:if={funcoesError}>
+            <p class="field__error" role="alert">{funcoesError}</p>
+          </template>
+        </fieldset>
+
+        <template lwc:if={showFuncaoPrincipal}>
+          <div class="field">
+            <span class="field__label" id="principal-label">Qual é sua função principal?</span>
+            <div class="segmented" role="group" aria-labelledby="principal-label">
+              <template for:each={principalOptions} for:item="opt">
+                <button
+                  key={opt.value}
+                  class={opt.buttonClass}
+                  type="button"
+                  data-value={opt.value}
+                  aria-pressed={opt.pressed}
+                  onclick={handlePrincipal}
+                  disabled={principalDisabled}
+                >
+                  {opt.label}
+                </button>
+              </template>
+            </div>
+          </div>
+        </template>
+
+        <div class="field field--switch">
+          <label class="switch">
+            <input
+              type="checkbox"
+              checked={jogaFixoRede}
+              onchange={handleFixoRede}
+              disabled={isBusy}
+            />
+            <span class="switch__label">
+              <span class="switch__title">Consigo jogar fixo na rede</span>
+              <span class="switch__hint"
+                >Marque se você consegue permanecer na rede organizando as jogadas durante a partida.</span
+              >
+            </span>
+          </label>
+        </div>
+
+        <div class="field">
+          <span class="field__label">Foto</span>
+          <lightning-file-upload
+            label="Enviar foto"
+            name="fotoJogador"
+            accept={acceptedFormats}
+            record-id={recordId}
+            onuploadfinished={handleUploadFinished}
+            disabled={isBusy}
+          ></lightning-file-upload>
+        </div>
+
+        <template lwc:if={formError}>
+          <p class="profile__alert profile__alert--error" role="alert">
+            {formError}
+          </p>
+        </template>
+        <template lwc:if={formSuccess}>
+          <p class="profile__alert profile__alert--ok" role="status">
+            {formSuccess}
+          </p>
+        </template>
+
+        <div class="profile__actions">
+          <button
+            class="btn btn--ghost"
+            type="button"
+            onclick={handleCancel}
+            disabled={isBusy}
+          >
+            Cancelar
+          </button>
+          <button class="btn btn--primary" type="submit" disabled={isBusy}>
+            Salvar perfil
+          </button>
+        </div>
+      </form>
+    </template>
+    <template lwc:else>
+      <p class="profile__empty">Perfil indisponível no momento.</p>
+    </template>
+  </section>
+</template>

@@ -1,0 +1,120 @@
+:host {
+  --gdr-acai: #350638;
+  --gdr-purple: #681477;
+  --gdr-yellow: #ffc400;
+  --gdr-white: #ffffff;
+  --gdr-muted: #d7c6db;
+  --gdr-font:
+    Inter, Poppins, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+  display: block;
+  font-family: var(--gdr-font);
+}
+
+.card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.25rem;
+  align-items: center;
+  padding: 1.25rem;
+  border-radius: 1.25rem;
+  background: linear-gradient(145deg, rgb(104 20 119 / 55%), rgb(53 6 56 / 92%));
+  border: 1px solid rgb(255 255 255 / 12%);
+  color: var(--gdr-white);
+}
+
+.card__media {
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 999px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: rgb(255 255 255 / 8%);
+}
+
+.card__photo,
+.card__avatar {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  object-fit: cover;
+}
+
+.card__avatar {
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+  color: var(--gdr-yellow);
+}
+
+.card__eyebrow {
+  margin: 0 0 0.25rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gdr-muted);
+}
+
+.card__title {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.card__subtitle {
+  margin: 0.35rem 0 0;
+  color: var(--gdr-muted);
+}
+
+.card__meta {
+  margin: 0.85rem 0 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.card__meta div {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+.card__meta dt {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--gdr-muted);
+}
+
+.card__meta dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.card__action {
+  margin-top: 1rem;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.65rem 1.1rem;
+  background: var(--gdr-yellow);
+  color: var(--gdr-acai);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.card__action:focus-visible {
+  outline: 2px solid var(--gdr-white);
+  outline-offset: 2px;
+}
+
+.card__hint,
+.card__empty {
+  margin: 0.85rem 0 0;
+  color: var(--gdr-muted);
+}
+
+@media (max-width: 640px) {
+  .card {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+}

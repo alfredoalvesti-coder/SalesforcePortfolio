@@ -1,0 +1,16 @@
+:host {
+  --gdr-acai: #350638;
+  display: block;
+  min-height: 100%;
+  background:
+    radial-gradient(circle at top right, rgb(104 20 119 / 45%), transparent 42%),
+    linear-gradient(165deg, #4a0c56 0%, var(--gdr-acai) 55%, #1d031f 100%);
+}
+
+.page {
+  width: min(68rem, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 0 0 2.5rem;
+  display: grid;
+  gap: 1rem;
+}

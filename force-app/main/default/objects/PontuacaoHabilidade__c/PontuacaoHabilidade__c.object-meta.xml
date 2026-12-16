@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Nota de uma habilidade dentro de uma avaliação.</description>
+    <enableActivities>false</enableActivities>
+    <enableBulkApi>true</enableBulkApi>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <enableSharing>true</enableSharing>
+    <enableStreamingApi>true</enableStreamingApi>
+    <label>Pontuação de Habilidade</label>
+    <nameField>
+        <displayFormat>PNT-{00000}</displayFormat>
+        <label>Código da Pontuação</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Pontuações de Habilidade</pluralLabel>
+    <sharingModel>ControlledByParent</sharingModel>
+    <visibility>Public</visibility>
+</CustomObject>

@@ -1,0 +1,209 @@
+<template>
+  <section class="groups" aria-labelledby="gdr-groups-title">
+    <header class="groups__header">
+      <div class="groups__header-text">
+        <h1 id="gdr-groups-title">Grupos</h1>
+        <p>Todos os grupos da comunidade</p>
+      </div>
+      <span class="groups__header-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none">
+          <circle cx="9" cy="8" r="3.2" stroke="currentColor" stroke-width="1.8" />
+          <path
+            d="M3.5 18.5c.6-2.8 2.8-4.5 5.5-4.5s4.9 1.7 5.5 4.5"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <circle cx="17" cy="9" r="2.6" stroke="currentColor" stroke-width="1.8" />
+          <path
+            d="M14.2 18.5c.4-1.9 1.8-3.1 3.8-3.1 1.3 0 2.4.5 3.1 1.4"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+      </span>
+    </header>
+
+    <template lwc:if={isLoading}>
+      <p class="groups__status" role="status">Carregando grupos…</p>
+    </template>
+    <template lwc:elseif={loadError}>
+      <p class="groups__alert groups__alert--error" role="alert">{loadError}</p>
+    </template>
+    <template lwc:else>
+      <div class="groups__toolbar">
+        <button class="btn btn--primary" type="button" onclick={handleShowCreate} disabled={isBusy}>
+          <span class="btn__plus" aria-hidden="true">+</span>
+          Criar grupo
+        </button>
+        <button class="btn btn--ghost" type="button" onclick={handleShowJoin} disabled={isBusy}>
+          Entrar com código
+        </button>
+      </div>
+
+      <label class="groups__search">
+        <span class="visually-hidden">Buscar grupos</span>
+        <input
+          class="field__control"
+          type="search"
+          placeholder="Buscar grupo…"
+          value={searchTerm}
+          oninput={handleSearch}
+        />
+      </label>
+
+      <template lwc:if={showCreateForm}>
+        <form class="groups__form" onsubmit={handleCreateSubmit}>
+          <label class="field">
+            <span class="field__label">Nome do grupo</span>
+            <input
+              class="field__control"
+              type="text"
+              maxlength="80"
+              required
+              value={createNome}
+              oninput={handleCreateNome}
+            />
+          </label>
+          <label class="field">
+            <span class="field__label">Descrição</span>
+            <textarea
+              class="field__control field__control--area"
+              maxlength="1000"
+              rows="3"
+              oninput={handleCreateDescricao}
+            >{createDescricao}</textarea>
+          </label>
+          <label class="field">
+            <span class="field__label">Máximo de membros</span>
+            <input
+              class="field__control"
+              type="number"
+              min="2"
+              max="200"
+              required
+              value={createMaxMembros}
+              oninput={handleCreateMaxMembros}
+            />
+          </label>
+          <div class="groups__form-actions">
+            <button class="btn btn--ghost" type="button" onclick={handleCancelForms} disabled={isBusy}>
+              Cancelar
+            </button>
+            <button class="btn btn--primary" type="submit" disabled={isBusy}>Criar</button>
+          </div>
+        </form>
+      </template>
+
+      <template lwc:if={showJoinForm}>
+        <form class="groups__form" onsubmit={handleJoinSubmit}>
+          <label class="field">
+            <span class="field__label">Código de convite</span>
+            <input
+              class="field__control"
+              type="text"
+              maxlength="12"
+              required
+              value={joinCodigo}
+              oninput={handleJoinCodigo}
+              autocomplete="off"
+            />
+          </label>
+          <div class="groups__form-actions">
+            <button class="btn btn--ghost" type="button" onclick={handleCancelForms} disabled={isBusy}>
+              Cancelar
+            </button>
+            <button class="btn btn--primary" type="submit" disabled={isBusy}>Entrar</button>
+          </div>
+        </form>
+      </template>
+
+      <template lwc:if={actionError}>
+        <p class="groups__alert groups__alert--error" role="alert">{actionError}</p>
+      </template>
+      <template lwc:if={actionSuccess}>
+        <p class="groups__alert groups__alert--ok" role="status">{actionSuccess}</p>
+      </template>
+
+      <template lwc:if={hasGroups}>
+        <ul class="groups__grid">
+          <template for:each={filteredGroups} for:item="group">
+            <li key={group.id}>
+              <article class="groups__card">
+                <div class="groups__card-top">
+                  <div class="groups__card-title-block">
+                    <h2 class="groups__card-name">{group.name}</h2>
+                    <template lwc:if={group.hasDescricao}>
+                      <p class="groups__card-place">
+                        <span class="groups__card-place-icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none">
+                            <path
+                              d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z"
+                              stroke="currentColor"
+                              stroke-width="1.8"
+                            />
+                            <circle cx="12" cy="11" r="2.2" stroke="currentColor" stroke-width="1.8" />
+                          </svg>
+                        </span>
+                        <span>{group.descricaoLabel}</span>
+                      </p>
+                    </template>
+                  </div>
+                  <span class="groups__card-badge">{group.papelLabel}</span>
+                </div>
+
+                <div class="groups__card-mid">
+                  <p class="groups__card-count">
+                    <span class="groups__card-count-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+                        <circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.8" />
+                        <path
+                          d="M3.8 18.2c.5-2.6 2.6-4.2 5.2-4.2s4.7 1.6 5.2 4.2"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                        />
+                        <circle cx="16.8" cy="9" r="2.4" stroke="currentColor" stroke-width="1.8" />
+                        <path
+                          d="M14.4 18.2c.35-1.7 1.6-2.8 3.4-2.8 1.1 0 2.1.4 2.8 1.2"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </span>
+                    <span class="groups__card-count-text">{group.jogadoresLabel}</span>
+                  </p>
+                  <button
+                    class="groups__card-cta"
+                    type="button"
+                    data-id={group.id}
+                    onclick={handleOpen}
+                    disabled={isBusy}
+                  >
+                    Ver grupo →
+                  </button>
+                </div>
+
+                <div class="groups__card-footer">
+                  <ul class="groups__avatars" aria-hidden="true">
+                    <template for:each={group.avatars} for:item="av">
+                      <li key={av.key} class="groups__avatar">{av.letter}</li>
+                    </template>
+                  </ul>
+                  <template lwc:if={group.hasMoreMembers}>
+                    <span class="groups__more">{group.moreLabel}</span>
+                  </template>
+                </div>
+              </article>
+            </li>
+          </template>
+        </ul>
+      </template>
+      <template lwc:else>
+        <p class="groups__empty">Nenhum grupo neste filtro. Crie um ou entre com código.</p>
+      </template>
+    </template>
+  </section>
+</template>

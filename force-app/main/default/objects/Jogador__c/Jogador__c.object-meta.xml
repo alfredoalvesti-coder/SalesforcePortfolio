@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Perfil esportivo do jogador GaleraDaRede (1:1 com User).</description>
+    <enableActivities>false</enableActivities>
+    <enableBulkApi>true</enableBulkApi>
+    <enableFeeds>false</enableFeeds>
+    <enableHistory>true</enableHistory>
+    <enableLicensing>false</enableLicensing>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <enableSharing>true</enableSharing>
+    <enableStreamingApi>true</enableStreamingApi>
+    <label>Jogador</label>
+    <nameField>
+        <displayFormat>JDR-{00000}</displayFormat>
+        <label>Código do Jogador</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Jogadores</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+    <!-- Portal (CspLitePortal): perfis de colegas do grupo precisam ser legíveis. -->
+    <externalSharingModel>ReadWrite</externalSharingModel>
+    <visibility>Public</visibility>
+</CustomObject>

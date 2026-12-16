@@ -1,0 +1,34 @@
+<template>
+  <section class="skills" aria-labelledby="gdr-skills-title">
+    <header class="skills__header">
+      <h2 id="gdr-skills-title">Habilidades</h2>
+      <p>Médias recebidas nas avaliações.</p>
+    </header>
+
+    <template lwc:if={hasSkills}>
+      <ul class="skills__list">
+        <template for:each={items} for:item="skill">
+          <li key={skill.key} class="skills__row">
+            <div class="skills__row-top">
+              <span class="skills__name">{skill.title}</span>
+              <span class="skills__score">{skill.scoreLabel}</span>
+            </div>
+            <div
+              class="skills__track"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="5"
+              aria-valuenow={skill.progressValue}
+              aria-label={skill.title}
+            >
+              <div class="skills__fill" style={skill.barStyle}></div>
+            </div>
+          </li>
+        </template>
+      </ul>
+    </template>
+    <template lwc:else>
+      <p class="skills__empty">Nenhuma habilidade ativa no momento.</p>
+    </template>
+  </section>
+</template>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>GaleraDaRede Home</masterLabel>
+    <description
+  >Home autenticada do portal GaleraDaRede com cartão do jogador, perfil e catálogo de habilidades.</description
+  >
+    <targets>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+        <target>lightningCommunity__Page_Layout</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightningCommunity__Default">
+            <property
+        name="welcomeTitle"
+        type="String"
+        label="Título de boas-vindas"
+        default="Bem-vindo à Galera da Rede"
+      />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

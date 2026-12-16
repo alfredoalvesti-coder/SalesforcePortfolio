@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FuncaoPrincipal__c</fullName>
+    <description>Função principal do jogador; deve pertencer às Funções em Quadra.</description>
+    <label>Função Principal</label>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Levantador</fullName>
+                <default>false</default>
+                <label>Levantador (rede)</label>
+            </value>
+            <value>
+                <fullName>Ponteiro</fullName>
+                <default>false</default>
+                <label>Ponteiro (atacante)</label>
+            </value>
+            <value>
+                <fullName>Meio</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Meio</label>
+            </value>
+            <value>
+                <fullName>Libero</fullName>
+                <default>false</default>
+                <label>Líbero / Defensor</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

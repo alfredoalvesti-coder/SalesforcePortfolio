@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>JogaFixoRede__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Indica se o jogador consegue permanecer fixo na rede organizando jogadas.</description>
+    <externalId>false</externalId>
+    <label>Joga Fixo na Rede</label>
+    <trackHistory>true</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

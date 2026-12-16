@@ -1,0 +1,72 @@
+<template>
+  <div class="home">
+    <template lwc:if={requiresLogin}>
+      <p class="home__status" role="status">Redirecionando para o login…</p>
+    </template>
+    <template lwc:else>
+    <c-galera-da-rede-nav active-key={navActiveKey}></c-galera-da-rede-nav>
+
+    <template lwc:if={showHome}>
+      <header class="home__hero">
+        <p class="home__brand">GaleraDaRede</p>
+        <h1 class="home__title">{title}</h1>
+        <p class="home__greeting">{greeting}</p>
+      </header>
+
+      <template lwc:if={isLoading}>
+        <p class="home__status" role="status">Carregando sua área…</p>
+      </template>
+
+      <template lwc:elseif={loadError}>
+        <p class="home__alert" role="alert">{loadError}</p>
+      </template>
+
+      <template lwc:else>
+        <div class="home__grid">
+          <div class="home__stack">
+            <c-galera-da-rede-player-card
+              player={player}
+            ></c-galera-da-rede-player-card>
+
+            <c-galera-da-rede-ratings-pending
+              pending-count={pendingRatingsCount}
+            ></c-galera-da-rede-ratings-pending>
+          </div>
+
+          <c-galera-da-rede-skills-catalog
+            skills={skills}
+          ></c-galera-da-rede-skills-catalog>
+        </div>
+      </template>
+    </template>
+
+    <template lwc:elseif={showGrupos}>
+      <c-galera-da-rede-groups></c-galera-da-rede-groups>
+    </template>
+
+    <template lwc:elseif={showGrupo}>
+      <c-galera-da-rede-group-detail
+        grupo-id={grupoId}
+      ></c-galera-da-rede-group-detail>
+    </template>
+
+    <template lwc:elseif={showPartidas}>
+      <c-galera-da-rede-matches></c-galera-da-rede-matches>
+    </template>
+
+    <template lwc:elseif={showPartida}>
+      <c-galera-da-rede-match-detail
+        partida-id={partidaId}
+      ></c-galera-da-rede-match-detail>
+    </template>
+
+    <template lwc:elseif={showAvaliacoes}>
+      <c-galera-da-rede-ratings></c-galera-da-rede-ratings>
+    </template>
+
+    <template lwc:elseif={showPerfil}>
+      <c-galera-da-rede-profile-page></c-galera-da-rede-profile-page>
+    </template>
+    </template>
+  </div>
+</template>

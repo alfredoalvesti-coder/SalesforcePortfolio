@@ -1,0 +1,255 @@
+<template>
+  <section class="detail">
+    <button
+      class="btn btn--ghost btn--small"
+      type="button"
+      onclick={handleBack}
+    >
+      ← Grupos
+    </button>
+
+    <template lwc:if={isLoading}>
+      <p class="detail__status" role="status">Carregando grupo…</p>
+    </template>
+    <template lwc:elseif={loadError}>
+      <p class="detail__alert" role="alert">{loadError}</p>
+    </template>
+    <template lwc:elseif={header}>
+      <header class="detail__header">
+        <h1>{header.name}</h1>
+        <p>{membrosHeaderLabel}</p>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="Seções do grupo">
+        <button
+          class={tabInfoClass}
+          type="button"
+          data-tab="info"
+          onclick={handleTab}
+        >
+          Informações
+        </button>
+        <button
+          class={tabMembersClass}
+          type="button"
+          data-tab="members"
+          onclick={handleTab}
+        >
+          Membros
+        </button>
+        <button
+          class={tabMatchesClass}
+          type="button"
+          data-tab="matches"
+          onclick={handleTab}
+        >
+          Partidas
+        </button>
+      </div>
+
+      <template lwc:if={actionError}>
+        <p class="detail__alert" role="alert">{actionError}</p>
+      </template>
+      <template lwc:if={actionSuccess}>
+        <p class="detail__ok" role="status">{actionSuccess}</p>
+      </template>
+
+      <template lwc:if={showInfo}>
+        <article class="panel">
+          <template lwc:if={header.descricao}>
+            <p>{header.descricao}</p>
+          </template>
+          <template lwc:else>
+            <p class="muted">Sem descrição.</p>
+          </template>
+
+          <template lwc:if={header.isOrganizador}>
+            <div class="invite">
+              <p>Código de convite: <strong>{header.codigoConvite}</strong></p>
+              <button
+                class="btn btn--ghost btn--small"
+                type="button"
+                onclick={handleRegenerateCode}
+                disabled={isBusy}
+              >
+                Renovar código
+              </button>
+            </div>
+            <label class="field">
+              <span class="field__label">Máximo de membros</span>
+              <div class="field__row">
+                <input
+                  class="field__control"
+                  type="number"
+                  min="2"
+                  max="200"
+                  value={editMaxMembros}
+                  oninput={handleEditMaxMembros}
+                />
+                <button
+                  class="btn btn--ghost btn--small"
+                  type="button"
+                  onclick={handleSaveMaxMembros}
+                  disabled={isBusy}
+                >
+                  Salvar
+                </button>
+              </div>
+            </label>
+          </template>
+          <template lwc:else>
+            <p class="muted">Capacidade: {membrosHeaderLabel}</p>
+          </template>
+
+          <div class="actions">
+            <button
+              class="btn btn--ghost"
+              type="button"
+              onclick={handleLeave}
+              disabled={isBusy}
+            >
+              Sair do grupo
+            </button>
+            <template lwc:if={canDeleteGroup}>
+              <button
+                class="btn btn--danger"
+                type="button"
+                onclick={handleDeleteGroup}
+                disabled={isBusy}
+              >
+                Excluir grupo
+              </button>
+            </template>
+          </div>
+        </article>
+      </template>
+
+      <template lwc:if={showMembers}>
+        <article class="panel">
+          <label class="search">
+            <span class="visually-hidden">Buscar membros</span>
+            <input
+              class="field__control"
+              type="search"
+              placeholder="Buscar membro…"
+              value={memberSearch}
+              oninput={handleMemberSearch}
+            />
+          </label>
+
+          <template lwc:if={hasMembers}>
+            <ul class="list">
+              <template for:each={members} for:item="member">
+                <li key={member.id} class="row">
+                  <div>
+                    <span class="row__name">{member.displayName}</span>
+                    <span class="row__meta">{member.papel}</span>
+                  </div>
+                  <div class="row__actions">
+                    <template lwc:if={member.showPromote}>
+                      <button
+                        class="btn btn--ghost btn--small"
+                        type="button"
+                        data-id={member.id}
+                        data-papel="Organizador"
+                        onclick={handleSetRole}
+                        disabled={isBusy}
+                      >
+                        Tornar org.
+                      </button>
+                    </template>
+                    <template lwc:if={member.showDemote}>
+                      <button
+                        class="btn btn--ghost btn--small"
+                        type="button"
+                        data-id={member.id}
+                        data-papel="Membro"
+                        onclick={handleSetRole}
+                        disabled={isBusy}
+                      >
+                        Tornar membro
+                      </button>
+                    </template>
+                  </div>
+                </li>
+              </template>
+            </ul>
+            <div class="pager">
+              <span>{memberPageLabel}</span>
+              <div class="pager__actions">
+                <button
+                  class="btn btn--ghost btn--small"
+                  type="button"
+                  onclick={handleMemberPrev}
+                  disabled={memberPrevDisabled}
+                >
+                  Anterior
+                </button>
+                <button
+                  class="btn btn--ghost btn--small"
+                  type="button"
+                  onclick={handleMemberNext}
+                  disabled={memberNextDisabled}
+                >
+                  Próxima
+                </button>
+              </div>
+            </div>
+          </template>
+          <template lwc:else>
+            <p class="muted">Nenhum membro neste filtro.</p>
+          </template>
+        </article>
+      </template>
+
+      <template lwc:if={showMatches}>
+        <article class="panel">
+          <template lwc:if={hasMatches}>
+            <ul class="list">
+              <template for:each={matches} for:item="m">
+                <li key={m.id}>
+                  <button
+                    class="match-card"
+                    type="button"
+                    data-id={m.id}
+                    onclick={handleOpenMatch}
+                    disabled={isBusy}
+                  >
+                    <span class="row__name">{m.whenLabel}</span>
+                    <span class="row__meta"
+                      >{m.status} · {m.localLabel} · {m.ocupacaoLabel}</span
+                    >
+                  </button>
+                </li>
+              </template>
+            </ul>
+            <div class="pager">
+              <span>{matchPageLabel}</span>
+              <div class="pager__actions">
+                <button
+                  class="btn btn--ghost btn--small"
+                  type="button"
+                  onclick={handleMatchPrev}
+                  disabled={matchPrevDisabled}
+                >
+                  Anterior
+                </button>
+                <button
+                  class="btn btn--ghost btn--small"
+                  type="button"
+                  onclick={handleMatchNext}
+                  disabled={matchNextDisabled}
+                >
+                  Próxima
+                </button>
+              </div>
+            </div>
+          </template>
+          <template lwc:else>
+            <p class="muted">Nenhuma partida neste grupo.</p>
+          </template>
+        </article>
+      </template>
+    </template>
+  </section>
+</template>

@@ -1,0 +1,187 @@
+<template>
+  <section class="ratings" aria-labelledby="gdr-ratings-title">
+    <header class="ratings__header">
+      <h1 id="gdr-ratings-title">Avaliar jogadores</h1>
+      <p>
+        Qualquer jogador pode avaliar a qualquer momento.
+        <template lwc:if={pendingCount}> {pendingCount} pendente(s). </template>
+      </p>
+    </header>
+
+    <template lwc:if={isLoading}>
+      <p class="ratings__status" role="status">Carregando jogadores…</p>
+    </template>
+    <template lwc:elseif={loadError}>
+      <p class="ratings__alert" role="alert">{loadError}</p>
+    </template>
+    <template lwc:else>
+      <div class="ratings__toolbar">
+        <label class="ratings__search">
+          <span class="visually-hidden">Buscar por nome</span>
+          <input
+            class="ratings__search-input"
+            type="search"
+            placeholder="Buscar por nome…"
+            value={searchTerm}
+            oninput={handleSearch}
+          />
+        </label>
+        <div class="ratings__filters" role="group" aria-label="Filtros">
+          <button
+            class={filterPendingClass}
+            type="button"
+            data-filter="PENDING"
+            onclick={handleFilter}
+            disabled={isBusy}
+          >
+            Pendentes
+          </button>
+          <button
+            class={filterRatedClass}
+            type="button"
+            data-filter="RATED"
+            onclick={handleFilter}
+            disabled={isBusy}
+          >
+            Avaliados
+          </button>
+          <button
+            class={filterAllClass}
+            type="button"
+            data-filter="ALL"
+            onclick={handleFilter}
+            disabled={isBusy}
+          >
+            Todos
+          </button>
+        </div>
+      </div>
+
+      <template lwc:if={actionError}>
+        <p class="ratings__alert" role="alert">{actionError}</p>
+      </template>
+      <template lwc:if={actionSuccess}>
+        <p class="ratings__ok" role="status">{actionSuccess}</p>
+      </template>
+
+      <template lwc:if={hasPlayers}>
+        <ul class="ratings__grid">
+          <template for:each={players} for:item="p">
+            <li key={p.id}>
+              <button
+                class={p.buttonClass}
+                type="button"
+                data-id={p.id}
+                title={p.displayName}
+                aria-label={p.displayName}
+                onclick={handleSelect}
+                disabled={isBusy}
+              >
+                <span class="ratings__avatar" title={p.displayName}>
+                  <template lwc:if={p.hasFoto}>
+                    <img src={p.fotoUrl} alt={p.displayName} loading="lazy" />
+                  </template>
+                  <template lwc:else>{p.initials}</template>
+                </span>
+                <span class="ratings__card-body">
+                  <span class="ratings__name">{p.displayName}</span>
+                  <span class="ratings__meta">{p.mediaText}</span>
+                  <span class="ratings__meta">{p.partidaText}</span>
+                </span>
+                <span class={p.statusClass}>{p.statusText}</span>
+              </button>
+            </li>
+          </template>
+        </ul>
+
+        <div class="ratings__pager">
+          <p class="ratings__page-label">{pageLabel}</p>
+          <div class="ratings__pager-actions">
+            <button
+              class="btn btn--ghost"
+              type="button"
+              onclick={handlePrev}
+              disabled={prevDisabled}
+            >
+              Anterior
+            </button>
+            <button
+              class="btn btn--ghost"
+              type="button"
+              onclick={handleNext}
+              disabled={nextDisabled}
+            >
+              Próxima
+            </button>
+          </div>
+        </div>
+      </template>
+      <template lwc:else>
+        <p class="ratings__status">Nenhum jogador neste filtro.</p>
+      </template>
+
+      <template lwc:if={showForm}>
+        <form class="ratings__form" onsubmit={handleSave}>
+          <h2>Avaliar {selectedDisplayName}</h2>
+          <p class="ratings__hint">Notas de 1 a 5 por habilidade.</p>
+          <template for:each={scoreRows} for:item="s">
+            <div key={s.id} class="field">
+              <span class="field__label" id={s.labelId}>{s.name}</span>
+              <div class="stepper">
+                <button
+                  class="stepper__btn"
+                  type="button"
+                  data-id={s.id}
+                  data-dir="down"
+                  onclick={handleStep}
+                  disabled={s.downDisabled}
+                  aria-label={s.downLabel}
+                >
+                  ▼
+                </button>
+                <input
+                  class="field__control stepper__input"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="1"
+                  required
+                  data-role="nota"
+                  data-id={s.id}
+                  aria-labelledby={s.labelId}
+                  value={s.nota}
+                  onfocus={handleNotaFocus}
+                  onclick={handleNotaFocus}
+                  oninput={handleNota}
+                />
+                <button
+                  class="stepper__btn"
+                  type="button"
+                  data-id={s.id}
+                  data-dir="up"
+                  onclick={handleStep}
+                  disabled={s.upDisabled}
+                  aria-label={s.upLabel}
+                >
+                  ▲
+                </button>
+              </div>
+            </div>
+          </template>
+          <div class="ratings__form-actions">
+            <button
+              class="btn btn--ghost"
+              type="button"
+              onclick={handleCancel}
+              disabled={isBusy}
+            >
+              Cancelar
+            </button>
+            <button class="btn btn--primary" type="submit" disabled={isBusy}>
+              Salvar avaliação
+            </button>
+          </div>
+        </form>
+      </template>
+    </template>
+  </section>
+</template>

@@ -1,0 +1,33 @@
+<template>
+  <div class="page">
+    <header class="page__hero">
+      <h1>Perfil</h1>
+      <p>Atualize apelido, nome, lado preferido e foto.</p>
+    </header>
+
+    <template lwc:if={isLoading}>
+      <p class="page__status" role="status">Carregando perfil…</p>
+    </template>
+    <template lwc:elseif={loadError}>
+      <p class="page__alert" role="alert">{loadError}</p>
+    </template>
+    <template lwc:else>
+      <div class="page__grid">
+        <c-galera-da-rede-player-card
+          player={player}
+          editing={isEditing}
+          show-edit-action
+          onedit={handleEdit}
+        ></c-galera-da-rede-player-card>
+
+        <template lwc:if={showEditor}>
+          <c-galera-da-rede-player-profile
+            player={player}
+            oncancel={handleCancel}
+            onsaved={handleSaved}
+          ></c-galera-da-rede-player-profile>
+        </template>
+      </div>
+    </template>
+  </div>
+</template>

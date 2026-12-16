@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Partida__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <label>Partida</label>
+    <referenceTo>Partida__c</referenceTo>
+    <relationshipName>Sorteios</relationshipName>
+    <required>true</required>
+    <type>Lookup</type>
+</CustomField>

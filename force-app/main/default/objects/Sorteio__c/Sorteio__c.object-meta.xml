@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Sorteio de times de uma partida.</description>
+    <enableActivities>false</enableActivities>
+    <enableBulkApi>true</enableBulkApi>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <enableSharing>true</enableSharing>
+    <enableStreamingApi>true</enableStreamingApi>
+    <label>Sorteio</label>
+    <nameField>
+        <displayFormat>SRT-{00000}</displayFormat>
+        <label>Código do Sorteio</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Sorteios</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+    <externalSharingModel>ReadWrite</externalSharingModel>
+    <visibility>Public</visibility>
+</CustomObject>

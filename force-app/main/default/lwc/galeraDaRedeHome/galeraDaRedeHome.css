@@ -1,0 +1,91 @@
+:host {
+  --gdr-acai: #350638;
+  --gdr-purple: #681477;
+  --gdr-yellow: #ffc400;
+  --gdr-white: #ffffff;
+  --gdr-muted: #d7c6db;
+  --gdr-error: #ffb4b4;
+  --gdr-font:
+    Inter, Poppins, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+  --gdr-display: Georgia, 'Times New Roman', serif;
+
+  display: block;
+  min-height: 100%;
+  color: var(--gdr-white);
+  font-family: var(--gdr-font);
+  background:
+    radial-gradient(circle at top right, rgb(104 20 119 / 45%), transparent 42%),
+    linear-gradient(165deg, #4a0c56 0%, var(--gdr-acai) 55%, #1d031f 100%);
+}
+
+.home {
+  width: min(68rem, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 1.5rem 0 2.5rem;
+}
+
+.home__hero {
+  margin-bottom: 1.5rem;
+}
+
+.home__brand {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-family: var(--gdr-display);
+  letter-spacing: 0.02em;
+}
+
+.home__title {
+  margin: 0.35rem 0 0;
+  font-size: clamp(1.15rem, 2.4vw, 1.5rem);
+  font-weight: 600;
+}
+
+.home__greeting {
+  margin: 0.45rem 0 0;
+  color: var(--gdr-muted);
+}
+
+.home__grid,
+.home__section,
+.home__stack {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+.home__status,
+.home__alert,
+.home__coming {
+  padding: 1rem 1.15rem;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 6%);
+  border: 1px solid rgb(255 255 255 / 10%);
+}
+
+.home__alert {
+  color: var(--gdr-error);
+}
+
+.home__coming h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.home__coming p {
+  margin: 0.35rem 0 0;
+  color: var(--gdr-muted);
+}
+
+@media (min-width: 900px) {
+  .home__grid {
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: start;
+  }
+
+  c-galera-da-rede-groups,
+  c-galera-da-rede-matches {
+    grid-column: 1 / -1;
+  }
+}

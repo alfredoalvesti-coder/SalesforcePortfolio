@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Avaliação entre jogadores após partida.</description>
+    <enableActivities>false</enableActivities>
+    <enableBulkApi>true</enableBulkApi>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <enableSharing>true</enableSharing>
+    <enableStreamingApi>true</enableStreamingApi>
+    <label>Avaliação</label>
+    <nameField>
+        <displayFormat>AVL-{00000}</displayFormat>
+        <label>Código da Avaliação</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Avaliações</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+    <externalSharingModel>ReadWrite</externalSharingModel>
+    <visibility>Public</visibility>
+</CustomObject>

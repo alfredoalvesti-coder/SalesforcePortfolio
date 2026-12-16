@@ -1,0 +1,579 @@
+<template>
+  <section class="detail">
+    <button
+      class="btn btn--ghost btn--small"
+      type="button"
+      onclick={handleBack}
+    >
+      ← Partidas
+    </button>
+
+    <template lwc:if={isLoading}>
+      <p class="detail__status" role="status">Carregando partida…</p>
+    </template>
+    <template lwc:elseif={loadError}>
+      <p class="detail__alert" role="alert">{loadError}</p>
+    </template>
+    <template lwc:elseif={match}>
+      <header class="detail__header">
+        <h1>{match.codigo} — {match.grupoName}</h1>
+        <p>{match.status} · {whenLabel} · {localLabel}</p>
+        <p class="detail__ocupacao">{match.ocupacaoLabel}</p>
+      </header>
+
+      <template lwc:if={actionError}>
+        <p class="detail__alert" role="alert">{actionError}</p>
+      </template>
+      <template lwc:if={actionSuccess}>
+        <p class="detail__ok" role="status">{actionSuccess}</p>
+      </template>
+
+      <div class="actions" role="group" aria-label="Ações da partida">
+        <template lwc:if={canEdit}>
+          <button
+            class="btn btn--ghost"
+            type="button"
+            onclick={handleShowEdit}
+            disabled={isBusy}
+          >
+            Editar
+          </button>
+        </template>
+        <template lwc:if={canOpen}>
+          <button
+            class="btn btn--primary"
+            type="button"
+            onclick={handleOpen}
+            disabled={isBusy}
+          >
+            {openLabel}
+          </button>
+        </template>
+        <template lwc:if={canJoin}>
+          <button
+            class="btn btn--primary"
+            type="button"
+            onclick={handleJoin}
+            disabled={isBusy}
+          >
+            Entrar
+          </button>
+        </template>
+        <template lwc:if={canLeave}>
+          <button
+            class="btn btn--ghost"
+            type="button"
+            onclick={handleLeave}
+            disabled={isBusy}
+          >
+            Sair
+          </button>
+        </template>
+        <template lwc:if={canClose}>
+          <button
+            class="btn btn--ghost"
+            type="button"
+            onclick={handleClose}
+            disabled={isBusy}
+          >
+            Encerrar
+          </button>
+        </template>
+        <template lwc:if={canCancel}>
+          <button
+            class="btn btn--danger"
+            type="button"
+            onclick={handleCancelMatch}
+            disabled={isBusy}
+          >
+            Cancelar
+          </button>
+        </template>
+        <template lwc:if={canDelete}>
+          <button
+            class="btn btn--danger"
+            type="button"
+            onclick={handleDeleteMatch}
+            disabled={isBusy}
+          >
+            Excluir
+          </button>
+        </template>
+        <template lwc:if={canDraw}>
+          <button
+            class="btn btn--ghost"
+            type="button"
+            onclick={handleDraw}
+            disabled={isBusy}
+          >
+            Sortear times
+          </button>
+        </template>
+      </div>
+
+      <template lwc:if={showEdit}>
+        <form class="edit-form" onsubmit={handleSaveEdit}>
+          <h2>Editar partida</h2>
+          <label class="field">
+            <span class="field__label">Data</span>
+            <input
+              class="field__control"
+              type="date"
+              required
+              value={editData}
+              oninput={handleEditData}
+            />
+          </label>
+          <div class="edit-form__time-row">
+            <label class="field">
+              <span class="field__label">Hora início</span>
+              <select
+                class="field__control"
+                required
+                value={editHoraInicio}
+                onchange={handleEditHoraInicio}
+              >
+                <option value="">Selecione</option>
+                <template for:each={horaOptions} for:item="h">
+                  <option key={h.value} value={h.value}>{h.label}</option>
+                </template>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field__label">Hora fim</span>
+              <select
+                class="field__control"
+                required
+                value={editHoraFim}
+                onchange={handleEditHoraFim}
+              >
+                <option value="">Selecione</option>
+                <template for:each={horaOptions} for:item="h">
+                  <option key={h.value} value={h.value}>{h.label}</option>
+                </template>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span class="field__label">Local</span>
+            <input
+              class="field__control"
+              type="text"
+              maxlength="120"
+              value={editLocal}
+              oninput={handleEditLocal}
+            />
+          </label>
+          <label class="field">
+            <span class="field__label">Observações</span>
+            <textarea
+              class="field__control field__control--area"
+              maxlength="1000"
+              rows="3"
+              oninput={handleEditObservacoes}
+            >
+{editObservacoes}</textarea>
+          </label>
+          <p class="muted">
+            As vagas seguem a capacidade do grupo ({match.maxJogadores}).
+          </p>
+          <div class="actions">
+            <button
+              class="btn btn--ghost"
+              type="button"
+              onclick={handleCancelEdit}
+              disabled={isBusy}
+            >
+              Cancelar
+            </button>
+            <button class="btn btn--primary" type="submit" disabled={isBusy}>
+              Salvar
+            </button>
+          </div>
+        </form>
+      </template>
+
+      <div class="panel">
+        <div class="panel__head">
+          <h2>Participantes</h2>
+          <div class="panel__actions">
+            <template lwc:if={canAddParticipants}>
+              <button
+                class="btn btn--primary btn--small"
+                type="button"
+                onclick={handleToggleAddParticipants}
+                disabled={isBusy}
+              >
+                <template lwc:if={showAddParticipants}>Fechar</template>
+                <template lwc:else>Adicionar</template>
+              </button>
+            </template>
+            <button
+              class="btn btn--ghost btn--small"
+              type="button"
+              onclick={handleToggleParticipants}
+              disabled={isBusy}
+            >
+              <template lwc:if={showParticipants}>Ocultar</template>
+              <template lwc:else>Ver lista</template>
+            </button>
+          </div>
+        </div>
+
+        <template lwc:if={showAddParticipants}>
+          <div class="add-panel">
+            <p class="muted">
+              Membros do grupo que ainda não estão na partida.
+            </p>
+            <label class="search">
+              <span class="visually-hidden">Buscar membros do grupo</span>
+              <input
+                class="field__control"
+                type="search"
+                placeholder="Buscar no grupo…"
+                value={eligibleSearch}
+                oninput={handleEligibleSearch}
+              />
+            </label>
+            <template lwc:if={hasEligibleMembers}>
+              <div class="bulk-bar">
+                <label class="check">
+                  <input
+                    class="check__input"
+                    type="checkbox"
+                    data-select-all="eligible"
+                    checked={allEligibleSelected}
+                    onchange={handleToggleAllEligible}
+                    disabled={isBusy}
+                  />
+                  <span>Selecionar todos</span>
+                </label>
+                <button
+                  class="btn btn--primary btn--small"
+                  type="button"
+                  onclick={handleAddSelected}
+                  disabled={addSelectedDisabled}
+                >
+                  {addSelectedLabel}
+                </button>
+              </div>
+              <ul class="list">
+                <template for:each={eligibleRows} for:item="m">
+                  <li key={m.jogadorId} class={m.rowClass}>
+                    <label class="row__identity">
+                      <input
+                        class="check__input"
+                        type="checkbox"
+                        data-id={m.jogadorId}
+                        checked={m.selected}
+                        aria-label={m.selectLabel}
+                        onchange={handleEligibleCheck}
+                        disabled={isBusy}
+                      />
+                      <span class="avatar" aria-hidden="true">{m.initial}</span>
+                      <span>{m.displayName}</span>
+                    </label>
+                    <button
+                      class="btn btn--ghost btn--small"
+                      type="button"
+                      data-id={m.jogadorId}
+                      onclick={handleAddParticipant}
+                      disabled={isBusy}
+                    >
+                      Incluir
+                    </button>
+                  </li>
+                </template>
+              </ul>
+            </template>
+            <template lwc:else>
+              <p class="muted">
+                <template lwc:if={isLoadingEligible}
+                  >Carregando membros…</template
+                >
+                <template lwc:else
+                  >Nenhum membro disponível para adicionar.</template
+                >
+              </p>
+            </template>
+          </div>
+        </template>
+
+        <template lwc:if={showParticipants}>
+          <label class="search">
+            <span class="visually-hidden">Buscar participantes</span>
+            <input
+              class="field__control"
+              type="search"
+              placeholder="Buscar…"
+              value={searchTerm}
+              oninput={handleSearch}
+            />
+          </label>
+
+          <template lwc:if={hasParticipants}>
+            <template lwc:if={canAddParticipants}>
+              <div class="bulk-bar">
+                <label class="check">
+                  <input
+                    class="check__input"
+                    type="checkbox"
+                    data-select-all="participants"
+                    checked={allParticipantsSelected}
+                    onchange={handleToggleAllParticipants}
+                    disabled={isBusy}
+                  />
+                  <span>{participantSelectAllLabel}</span>
+                </label>
+                <button
+                  class="btn btn--danger btn--small"
+                  type="button"
+                  onclick={handleRemoveSelected}
+                  disabled={removeSelectedDisabled}
+                >
+                  {removeSelectedLabel}
+                </button>
+              </div>
+            </template>
+            <ul class="list">
+              <template for:each={participants} for:item="p">
+                <li key={p.id} class={p.rowClass}>
+                  <span class="row__identity">
+                    <template lwc:if={canAddParticipants}>
+                      <input
+                        class="check__input"
+                        type="checkbox"
+                        data-id={p.id}
+                        checked={p.selected}
+                        aria-label={p.selectLabel}
+                        onchange={handleParticipantCheck}
+                        disabled={isBusy}
+                      />
+                    </template>
+                    <span class="avatar" aria-hidden="true">{p.initial}</span>
+                    <span>{p.displayName} · {p.status}</span>
+                  </span>
+                  <span class="row__actions">
+                    <template lwc:if={p.showPresente}>
+                      <button
+                        class="btn btn--ghost btn--small"
+                        type="button"
+                        data-id={p.id}
+                        onclick={handlePresence}
+                        disabled={isBusy}
+                      >
+                        Presente
+                      </button>
+                    </template>
+                    <template lwc:if={p.showRemove}>
+                      <button
+                        class="btn btn--danger btn--small"
+                        type="button"
+                        data-id={p.id}
+                        data-name={p.displayName}
+                        onclick={handleRemoveParticipant}
+                        disabled={isBusy}
+                      >
+                        Excluir
+                      </button>
+                    </template>
+                  </span>
+                </li>
+              </template>
+            </ul>
+            <div class="pager">
+              <span>{pageLabel}</span>
+              <div class="pager__actions">
+                <button
+                  class="btn btn--ghost btn--small"
+                  type="button"
+                  onclick={handlePrev}
+                  disabled={prevDisabled}
+                >
+                  Anterior
+                </button>
+                <button
+                  class="btn btn--ghost btn--small"
+                  type="button"
+                  onclick={handleNext}
+                  disabled={nextDisabled}
+                >
+                  Próxima
+                </button>
+              </div>
+            </div>
+          </template>
+          <template lwc:else>
+            <p class="muted">Nenhum participante neste filtro.</p>
+          </template>
+        </template>
+        <template lwc:else>
+          <template lwc:if={hasPreviewAvatars}>
+            <div class="preview">
+              <ul class="avatars" aria-hidden="true">
+                <template for:each={previewAvatars} for:item="av">
+                  <li key={av.key} class="avatar">{av.letter}</li>
+                </template>
+              </ul>
+              <template lwc:if={hasMorePreview}>
+                <span class="preview__more">{morePreviewLabel}</span>
+              </template>
+            </div>
+          </template>
+          <p class="muted">
+            Lista oculta para manter a tela leve. Toque em “Ver lista”.
+          </p>
+        </template>
+      </div>
+
+      <template lwc:if={hasDraw}>
+        <div class="panel draw-panel">
+          <div class="draw-head">
+            <div class="draw-head__text">
+              <h2>Sorteio {draw.codigo}</h2>
+              <p class="draw-head__status">{drawStatusLabel}</p>
+            </div>
+            <template lwc:if={canClearDraw}>
+              <button
+                class="btn btn--danger btn--small"
+                type="button"
+                onclick={handleClearDraw}
+                disabled={isBusy}
+              >
+                Limpar sorteio
+              </button>
+            </template>
+          </div>
+
+          <dl class="draw-meta" aria-label="Resumo do sorteio">
+            <div class="draw-meta__item">
+              <dt>Equipes</dt>
+              <dd>{drawTeamCount}</dd>
+            </div>
+            <div class="draw-meta__item">
+              <dt>Titulares</dt>
+              <dd>{drawTitularCount}</dd>
+            </div>
+            <div class="draw-meta__item">
+              <dt>Reservas</dt>
+              <dd>{drawReservaCount}</dd>
+            </div>
+            <div class="draw-meta__item">
+              <dt>Status</dt>
+              <dd>{drawStatusLabel}</dd>
+            </div>
+          </dl>
+
+          <div class="draw-balance" aria-label="Indicadores de equilíbrio">
+            <span>Média geral <strong>{drawMediaGeral}</strong></span>
+            <span>Diff médias <strong>{drawDiffMedias}</strong></span>
+            <span
+              >Rede <strong>{drawTimesComRede}/{drawTeamCount}</strong></span
+            >
+          </div>
+
+          <template lwc:if={hasDrawAlertas}>
+            <ul class="draw-alerts">
+              <template for:each={drawAlertas} for:item="alerta">
+                <li key={alerta.key} class="draw-alerts__item" role="status">
+                  {alerta.text}
+                </li>
+              </template>
+            </ul>
+          </template>
+
+          <div class="draw-grid">
+            <template for:each={drawTeams} for:item="team">
+              <article key={team.key} class="team-card">
+                <header class="team-card__head">
+                  <h3 class="team-card__title">{team.name}</h3>
+                  <span class="team-card__media" title="Média técnica"
+                    >{team.mediaLabel}</span
+                  >
+                </header>
+                <p class="team-card__rede">{team.redeLabel}</p>
+                <ul class="team-card__players">
+                  <template for:each={team.members} for:item="tm">
+                    <li key={tm.jogadorId} class={tm.playerClass}>
+                      <template lwc:if={tm.fotoUrl}>
+                        <img
+                          class="avatar avatar--photo avatar--sm"
+                          src={tm.fotoUrl}
+                          alt=""
+                        />
+                      </template>
+                      <template lwc:else>
+                        <span class="avatar avatar--sm" aria-hidden="true"
+                          >{tm.initial}</span
+                        >
+                      </template>
+                      <span class="player-chip__body">
+                        <span class="player-chip__name">{tm.displayName}</span>
+                        <span class="player-chip__meta">
+                          <template lwc:if={tm.funcao}
+                            ><span>{tm.funcao}</span></template
+                          >
+                          <template lwc:if={tm.showRating}
+                            ><span>{tm.ratingLabel}</span></template
+                          >
+                        </span>
+                      </span>
+                      <template lwc:if={tm.jogaFixoRede}>
+                        <span class="badge-rede" title="Joga fixo na rede"
+                          >Rede</span
+                        >
+                      </template>
+                    </li>
+                  </template>
+                </ul>
+              </article>
+            </template>
+          </div>
+
+          <template lwc:if={hasDrawReservas}>
+            <details class="draw-reservas">
+              <summary class="draw-reservas__summary">
+                Reservas ({drawReservaCount})
+              </summary>
+              <p class="muted">
+                Entram na próxima rotação com prioridade de justiça.
+              </p>
+              <ul class="draw-reservas__list">
+                <template for:each={drawReservas} for:item="r">
+                  <li
+                    key={r.jogadorId}
+                    class="player-chip player-chip--reserva"
+                  >
+                    <template lwc:if={r.fotoUrl}>
+                      <img
+                        class="avatar avatar--photo avatar--sm"
+                        src={r.fotoUrl}
+                        alt=""
+                      />
+                    </template>
+                    <template lwc:else>
+                      <span class="avatar avatar--sm" aria-hidden="true"
+                        >{r.initial}</span
+                      >
+                    </template>
+                    <span class="player-chip__body">
+                      <span class="player-chip__name">{r.displayName}</span>
+                      <span class="player-chip__meta">
+                        <template lwc:if={r.funcao}
+                          ><span>{r.funcao}</span></template
+                        >
+                        <template lwc:if={r.showRating}
+                          ><span>{r.ratingLabel}</span></template
+                        >
+                      </span>
+                    </span>
+                  </li>
+                </template>
+              </ul>
+            </details>
+          </template>
+        </div>
+      </template>
+    </template>
+  </section>
+</template>
